@@ -1,0 +1,51 @@
+name: refresh-subscription
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-subscription
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch VPN Gate list (official, mirror fallback)
+        run: |
+          set -e
+          if ! curl -fsSL --max-time 90 -o /tmp/vpngate.csv https://www.vpngate.net/api/iphone/; then
+            echo "official endpoint failed, falling back to mirror"
+            curl -fsSL --max-time 60 -o /tmp/vpngate.csv \
+              https://cdn.jsdelivr.net/gh/GeorgeXie2333/vpngate-list-mirror@latest/data/vpngate.csv
+          fi
+          grep -v '^public-vpn-' /tmp/vpngate.csv > /tmp/vpngate-nopublic.csv
+          wc -l /tmp/vpngate.csv /tmp/vpngate-nopublic.csv
+
+      - name: Build JP/KR subscription
+        run: |
+          set -e
+          python3 scripts/build_clash.py \
+            --country JP,KR --top-n 12 \
+            --csv /tmp/vpngate-nopublic.csv \
+            --out vpngate-jp-kr.yaml
+
+      - name: Commit if changed
+        run: |
+          set -e
+          if git diff --quiet -- vpngate-jp-kr.yaml; then
+            echo "no change"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vpngate-jp-kr.yaml
+          git commit -m "refresh JP/KR subscription $(date -u +%FT%TZ)"
+          git push
