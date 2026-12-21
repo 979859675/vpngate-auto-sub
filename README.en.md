@@ -1,6 +1,7 @@
 # vpngate-home: Japan/Korea Residential Exit Skill Pack
+Country presets (`--preset`) and quality tiers (`--quality clean|balanced|fast`) are supported, with automatic thin-pool fallback.
 
-[中文](README.md) | English · Version v0.6.0
+[中文](README.md) | English · Version v0.7.0
 
 [![GitHub stars](https://img.shields.io/github/stars/erick-hj010/vpngate-auto-sub?cacheSeconds=60)](https://github.com/erick-hj010/vpngate-auto-sub/stargazers)
 
@@ -32,7 +33,7 @@ It will first inventory what you have — an existing proxy subscription means m
 Follow `SKILL.md`: step 0 picks a deployment mode, then execute that mode's steps. Three scripts:
 
 - `scripts/build_clash.py` — fetch the node list, rank IPs, generate a Mihomo subscription with per-country auto speed-test groups (default JP,KR dual pool; merge mode and direct mode)
-- `scripts/harvest.py` — the harvester that runs on your overseas VPS: every 30 minutes it live-tests each country pool, maintains it, rotates dead nodes, and manages the per-country pinned entries (gateway and Docker gateway modes)
+- `scripts/harvest.py` — the harvester that runs on your overseas VPS: every 30 minutes it live-tests each country pool, maintains it, rotates dead nodes, and manages the per-country pinned entries (gateway and Docker gateway modes). Optional `--risk-scoring` (off by default) sends node IPs to a scoring service and prefers low-risk pins
 - `scripts/deploy_worker.py` — push the front-hop Worker to your own free Cloudflare account and bind a domain (Worker mode, no server needed)
 
 Templates live in `templates/`: subscription-merge config, gateway config, Worker front code, and Worker merge config, each with commented placeholders.
@@ -104,3 +105,10 @@ Downloading a binary, creating a service, generating passwords, deploying a Work
 ## License
 
 MIT. See [LICENSE](LICENSE).
+# v0.8.0 deeper pools
+
+The default pool is 16 nodes per country. All eligible rows are reputation checked; hosting/public-vpn entries remain explicitly labeled spares. Endpoint union, 72-hour snapshot state, and funnel reporting show where pool depth comes from. VPN Gate is still only a partial volunteer list.
+
+Mobile connections from mainland China: [delivery guide](MOBILE.md) includes automatic front failover, HY2/Trojan WS+TLS templates and a subscription builder. Client builds and live connectivity remain unverified.
+
+Scenario presets: `python3 scripts/build_clash.py --scenario privacy` (see SKILL.md for mappings). Self-hosted scheduled refresh and secret handling are documented there. Reported speed is source-declared; purity is an ip-api label, not a measured service-unlock result.

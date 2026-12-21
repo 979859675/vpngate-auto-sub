@@ -1,6 +1,7 @@
 # vpngate-home：日本・韓国の家庭用回線を使うスキルパック
+`--preset` の国別プリセットと `--quality clean|balanced|fast` の選別層を使え、薄いプールは自動で縮退します。
 
-[中文](README.md) | [English](README.en.md) | 日本語 · バージョン v0.6.0
+[中文](README.md) | [English](README.en.md) | 日本語 · バージョン v0.7.0
 
 [![GitHub stars](https://img.shields.io/github/stars/erick-hj010/vpngate-auto-sub?cacheSeconds=60)](https://github.com/erick-hj010/vpngate-auto-sub/stargazers)
 
@@ -33,7 +34,7 @@ npx skills add erick-hj010/vpngate-auto-sub
 `SKILL.md` のステップ 0 で構成を選び、該当する手順に進みます。使うスクリプトは 3 本です。
 
 - `scripts/build_clash.py` は一覧を取得し、IP を検査して順位を付け、国別の自動速度測定グループを備えた Mihomo サブスクリプションを生成します。既定は JP,KR の 2 プールで、直接接続と統合に使います。
-- `scripts/harvest.py` は海外サーバー上で 30 分ごとに各国の全ノードを実測し、プールの維持、入れ替え、国別の固定接続先の管理を行います。通常版と Docker 版のゲートウェイ用です。
+- `scripts/harvest.py` は海外サーバー上で 30 分ごとに各国の全ノードを実測し、プールの維持、入れ替え、国別の固定接続先の管理を行います。通常版と Docker 版のゲートウェイ用です。任意の `--risk-scoring`（既定オフ）を有効にするとノード IP をスコアリングサービスへ送り、低リスクの固定先を優先します。
 - `scripts/deploy_worker.py` は自分の無料 Cloudflare アカウントに前段の Worker をデプロイし、ドメインを割り当てます。サーバーは不要です。
 
 `templates/` には、契約サービスとの統合設定、ゲートウェイ設定、前段の Worker コード、Worker 統合設定が各 1 件あります。置き換える箇所にはコメントがあります。
@@ -65,3 +66,10 @@ npx skills add erick-hj010/vpngate-auto-sub
 ## More Agent Skills
 
 - [agent-temp-mail](https://github.com/erick-hj010/agent-temp-mail) — AI コーディングエージェント向けの設定不要な認証 E2E テスト用受信箱です。テスト用メールアドレスを作成し、受信を待って確認コードを抽出し、Supabase/Clerk/Resend のインターネット経由の送信経路をテストします。`npx skills add erick-hj010/agent-temp-mail`
+# v0.8.0 プール拡張
+
+既定プールは国ごと16件。適格行をすべて評判確認し、hosting/public-vpn は「予備」と明示します。複数端点の統合、72時間 state、ファネル報告で深さを可視化します。VPN Gate は部分的なボランティア一覧です。
+
+中国本土からのモバイル接続：[導入ガイド](MOBILE.md) に複数前段の自動切替、HY2/Trojan WS+TLS テンプレート、購読生成手順を追加。実機接続は未検証です。
+
+シナリオ生成は `python3 scripts/build_clash.py --scenario privacy`（対応表は SKILL.md）。自前ホストでの定期更新と秘密情報の扱いも同文書を参照。速度は配信元申告値、純度は ip-api の判定で、サービス利用可否の実測ではありません。
